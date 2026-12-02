@@ -58,12 +58,9 @@ jobs:
 
   # ---------------------------------------------------------------------------
   unit:
-    name: unit tests (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
+    # The other jobs wait on this Linux job only (see unit-macos below).
+    name: unit tests (ubuntu-latest)
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -71,7 +68,6 @@ jobs:
       - name: test (race, coverage)
         run: go test -race -count=1 -covermode=atomic -coverprofile=coverage.out ./...
       - name: coverage summary
-        if: matrix.os == 'ubuntu-latest'
         run: |
           {
             echo "### Coverage"
@@ -81,10 +77,27 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           go tool cover -func=coverage.out | tail -1
       - uses: actions/upload-artifact@v7
-        if: matrix.os == 'ubuntu-latest'
         with:
           name: coverage
           path: coverage.out
+
+  # ---------------------------------------------------------------------------
+  # macOS (Apple silicon) unit tests. GitHub's hosted macOS arm64 runners are
+  # capacity-constrained: jobs sometimes wait and are then cancelled with "The
+  # job was not acquired by Runner of type hosted". So nothing depends on this
+  # job and it cannot fail the run; a red result here is still visible on
+  # the PR and worth a look when it comes from the tests rather than the queue.
+  unit-macos:
+    name: unit tests (macos-latest)
+    runs-on: macos-latest
+    continue-on-error: true
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: {go-version-file: .go-version}
+      - name: test (race)
+        run: go test -race -count=1 ./...
 
   # ---------------------------------------------------------------------------
   proto:

@@ -93,7 +93,8 @@ make smoke     # builds the image, runs it, smoke-tests it, removes it
 | Job | Checks | Reproduce locally |
 |---|---|---|
 | `lint` | gofmt, `go mod tidy` is clean, `go vet`, staticcheck | `make lint && go mod tidy && git diff --exit-code` |
-| `unit` (Linux + macOS) | all unit tests with `-race`; coverage summary on the job page | `make race` |
+| `unit` (Linux) | all unit tests with `-race`; coverage summary on the job page. The integration jobs start after it | `make race` |
+| `unit-macos` | the same tests on macOS (Apple silicon). Non-blocking: GitHub's macOS runners are often at capacity, so a queue cancellation here does not fail the run | `make race` |
 | `proto` | `buf lint`; regenerated code matches the committed code | `make generate && git diff --exit-code internal/gen` |
 | `integration-backends` | InfluxDB 2.7, Kafka 3.9, Prometheus 3 | see table above |
 | `integration-gnmi` | OpenConfig reference target over mTLS | `scripts/gnmi-reference-target.sh` |
