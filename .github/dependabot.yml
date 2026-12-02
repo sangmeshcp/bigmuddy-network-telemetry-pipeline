@@ -12,6 +12,11 @@ updates:
     schedule: {interval: weekly}
     groups:
       go-dependencies: {patterns: ["*"]}
+    ignore:
+      # Test-only fake Kafka cluster. It has no tagged releases of its own
+      # (pseudo-versions only), and Dependabot mistakes franz-go's tags for
+      # it, failing the whole update job. Bump it by hand: go get ...@latest
+      - dependency-name: github.com/twmb/franz-go/pkg/kfake
   - package-ecosystem: github-actions
     directory: /
     schedule: {interval: weekly}
